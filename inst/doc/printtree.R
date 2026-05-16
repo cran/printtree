@@ -43,12 +43,41 @@ print_rtree(max_depth = 2)
 
 
 ## -----------------------------------------------------------------------------
+print_rtree(demo, max_depth = 1)
+
+## -----------------------------------------------------------------------------
+print_rtree(demo, max_depth = 1, count_footer = FALSE)
+
+## -----------------------------------------------------------------------------
+file.create(file.path(demo, "debug.log"))
+print_rtree(demo, ignore = c("*.log", ".Rhistory"), max_depth = 2)
+
+## -----------------------------------------------------------------------------
+print_rtree(demo, ignore = "^README", ignore_type = "regex", max_depth = 1)
+
+## -----------------------------------------------------------------------------
+dir.create(file.path(demo, "logs"))
+file.create(file.path(demo, "logs", "debug.log"))
+print_rtree(demo, ignore = "*.log", prune = TRUE)
+
+## -----------------------------------------------------------------------------
 print_rtree(demo, show_hidden = TRUE, max_depth = 2)
 
 
 ## -----------------------------------------------------------------------------
 print_rtree(demo, format = "unicode", max_depth = 2)
 
+
+## ----eval = FALSE-------------------------------------------------------------
+# print_rtree(git = TRUE)
+
+## -----------------------------------------------------------------------------
+lines <- print_rtree(demo, return_lines = TRUE, quiet = TRUE)
+head(lines)
+
+## -----------------------------------------------------------------------------
+tree_md <- file.path(tempdir(), "printtree-output", "tree.md")
+write_tree(demo, tree_md, format = "md", title = "Demo Tree")
 
 ## -----------------------------------------------------------------------------
 # Save PNG snapshots 

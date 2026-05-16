@@ -8,12 +8,12 @@ resolve_tree_path <- function(path,
   path <- path.expand(path)
   search_paths <- path.expand(search_paths)
 
-  # If a .Rproj file is supplied, treat its directory as the project path
+  # If user passed an existing .Rproj file, treat it as its containing directory
   if (file.exists(path) && grepl("\\.Rproj$", basename(path), ignore.case = TRUE)) {
     path <- dirname(normalizePath(path, winslash = "/", mustWork = TRUE))
   }
 
-  # If not a directory, try to resolve by searching common locations
+  # If not a directory, treat as "project name" and try to locate it
   if (!dir.exists(path)) {
     path <- find_project_by_name(path, search_paths = search_paths)
   }
@@ -21,17 +21,9 @@ resolve_tree_path <- function(path,
   path <- normalizePath(path, winslash = "/", mustWork = TRUE)
 
   if (project == "none") return(path)
+  if (project == "auto") return(path)
 
-  if (project == "auto") {
-    # Try to find a root above; if none found, keep the original path
-    root <- find_project_root_up(path, root_markers = root_markers)
-    if (!identical(normalizePath(root, winslash = "/", mustWork = TRUE), path)) {
-      return(root)
-    }
-    return(path)
-  }
-
-  # project == "root"
+  # project == "root": walk upward for .Rproj and/or other root markers
   find_project_root_up(path, root_markers = root_markers)
 }
 
@@ -41,24 +33,34 @@ find_project_by_name <- function(name, search_paths = c(".", "..")) {
   search_paths <- path.expand(search_paths)
   search_paths <- search_paths[dir.exists(search_paths)]
 
+  # If the user passed an existing directory, use it
   if (dir.exists(name)) return(name)
 
+  # If the user passed an existing .Rproj file, use its directory
   if (file.exists(name) && grepl("\\.Rproj$", basename(name), ignore.case = TRUE)) {
     return(dirname(normalizePath(name, winslash = "/", mustWork = TRUE)))
   }
 
+  # Normalize whether the user included ".Rproj" or not
   is_rproj_name <- grepl("\\.Rproj$", name, ignore.case = TRUE)
   rproj_file <- if (is_rproj_name) name else paste0(name, ".Rproj")
 
+  # Search search_paths for either:
+  #    - a directory named `name`
+  #    - a `.Rproj` file named `name.Rproj` (or exact rproj file name supplied)
   for (base in search_paths) {
+    # directory match
     dir_candidate <- file.path(base, name)
     if (dir.exists(dir_candidate)) return(dir_candidate)
 
+    # rproj file match (in base)
     rproj_candidate <- file.path(base, rproj_file)
     if (file.exists(rproj_candidate)) {
       return(dirname(normalizePath(rproj_candidate, winslash = "/", mustWork = TRUE)))
     }
 
+    # rproj file match inside a folder of the same name
+    # e.g., ~/Projects/myproj/myproj.Rproj
     rproj_inside_dir <- file.path(base, name, basename(rproj_file))
     if (file.exists(rproj_inside_dir)) {
       return(dirname(normalizePath(rproj_inside_dir, winslash = "/", mustWork = TRUE)))
@@ -75,12 +77,11 @@ find_project_by_name <- function(name, search_paths = c(".", "..")) {
 #' @keywords internal
 has_root_marker <- function(dir, root_markers) {
   if (!length(root_markers)) return(FALSE)
-  if (!dir.exists(dir)) return(FALSE)
 
   for (m in root_markers) {
+    # Special marker ".Rproj" means "any file ending in .Rproj"
     if (identical(m, ".Rproj")) {
-      files <- safe_list(dir, show_hidden = TRUE)
-      if (any(grepl("\\.Rproj$", basename(files), ignore.case = TRUE))) return(TRUE)
+      if (length(list.files(dir, pattern = "\\.Rproj$", full.names = TRUE)) > 0) return(TRUE)
     } else {
       if (file.exists(file.path(dir, m))) return(TRUE)
     }
@@ -101,13 +102,37 @@ find_project_root_up <- function(path, root_markers = c(".Rproj", "DESCRIPTION")
     current <- parent
   }
 
+  # No marker found; return original
   path
 }
 
 #' @keywords internal
 safe_list <- function(path, show_hidden = FALSE) {
-  tryCatch(
+  items <- tryCatch(
     list.files(path, full.names = TRUE, all.files = show_hidden, no.. = TRUE),
     error = function(e) character(0)
   )
+
+  if (!show_hidden && .Platform$OS.type == "windows" && length(items)) {
+    hidden <- windows_hidden_basenames(path)
+    if (length(hidden)) {
+      items <- items[!(basename(items) %in% hidden)]
+    }
+  }
+
+  items
+}
+
+#' @keywords internal
+windows_hidden_basenames <- function(path) {
+  if (.Platform$OS.type != "windows") return(character(0))
+
+  path <- normalizePath(path, winslash = "\\", mustWork = FALSE)
+  out <- tryCatch(
+    system2("cmd", c("/c", "dir", "/ah", "/b", shQuote(path, type = "cmd")), stdout = TRUE, stderr = FALSE),
+    warning = function(e) character(0),
+    error = function(e) character(0)
+  )
+
+  out[nzchar(out)]
 }
