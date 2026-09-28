@@ -1,7 +1,7 @@
 Type: Package
 Package: printtree
 Title: Print Directory Trees for R Projects and Folders
-Version: 0.2.1
+Version: 0.2.2
 Authors@R: 
     person("George", "Arthur", email= "prigasgenthian48@gmail.com", role = c("aut", "cre", "cph"))
 Description: Quickly visualize 'R' project directory structures with automatic 
@@ -17,8 +17,8 @@ Encoding: UTF-8
 Language: en-US
 RoxygenNote: 7.3.3
 NeedsCompilation: no
-Packaged: 2026-05-16 22:02:38 UTC; priga
+Packaged: 2026-09-28 04:19:10 UTC; priga
 Author: George Arthur [aut, cre, cph]
 Maintainer: George Arthur <prigasgenthian48@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-05-16 23:20:02 UTC
+Date/Publication: 2026-09-28 04:30:03 UTC

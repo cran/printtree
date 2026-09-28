@@ -458,14 +458,23 @@ default.</p>
 <p>When the target folder is inside a Git work tree,
 <code>git = TRUE</code> annotates changed paths with simple status
 markers and includes a legend.</p>
-<p>The example is not evaluated when building the vignette so automated
-checks do not depend on an external Git executable or repository
-configuration.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># From inside an existing Git repository:</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">print_rtree</span>(<span class="st">&quot;.&quot;</span>, <span class="at">git =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co"># Hide the legend when you already know the markers:</span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">print_rtree</span>(<span class="st">&quot;.&quot;</span>, <span class="at">git =</span> <span class="cn">TRUE</span>, <span class="at">git_legend =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>repo <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;printtree-feature-tour-git&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">dir.exists</span>(repo)) <span class="fu">unlink</span>(repo, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">force =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="fu">dir.create</span>(repo, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="fu">system2</span>(<span class="st">&quot;git&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;-C&quot;</span>, repo, <span class="st">&quot;init&quot;</span>), <span class="at">stdout =</span> <span class="cn">FALSE</span>, <span class="at">stderr =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="fu">system2</span>(<span class="st">&quot;git&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;-C&quot;</span>, repo, <span class="st">&quot;config&quot;</span>, <span class="st">&quot;user.email&quot;</span>, <span class="st">&quot;test@example.com&quot;</span>))</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="fu">system2</span>(<span class="st">&quot;git&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;-C&quot;</span>, repo, <span class="st">&quot;config&quot;</span>, <span class="st">&quot;user.name&quot;</span>, <span class="st">&quot;Test User&quot;</span>))</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="fu">file.create</span>(<span class="fu">file.path</span>(repo, <span class="st">&quot;tracked.txt&quot;</span>))</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="fu">system2</span>(<span class="st">&quot;git&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;-C&quot;</span>, repo, <span class="st">&quot;add&quot;</span>, <span class="st">&quot;tracked.txt&quot;</span>), <span class="at">stdout =</span> <span class="cn">FALSE</span>, <span class="at">stderr =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="fu">system2</span>(<span class="st">&quot;git&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;-C&quot;</span>, repo, <span class="st">&quot;commit&quot;</span>, <span class="st">&quot;-m&quot;</span>, <span class="st">&quot;initial&quot;</span>), <span class="at">stdout =</span> <span class="cn">FALSE</span>, <span class="at">stderr =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="st">&quot;changed&quot;</span>, <span class="fu">file.path</span>(repo, <span class="st">&quot;tracked.txt&quot;</span>))</span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="fu">file.create</span>(<span class="fu">file.path</span>(repo, <span class="st">&quot;new.txt&quot;</span>))</span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="fu">print_rtree</span>(repo, <span class="at">git =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">print_rtree</span>(<span class="st">&quot;path/to/repo&quot;</span>, <span class="at">git =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 </div>
 
 

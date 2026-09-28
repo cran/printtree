@@ -47,9 +47,23 @@ write_tree(demo, tree_md, format = "md", title = "Feature Tour Tree")
 readLines(tree_md, n = 8)
 
 ## ----git-status, eval = FALSE-------------------------------------------------
-# # From inside an existing Git repository:
-# print_rtree(".", git = TRUE)
+# repo <- file.path(tempdir(), "printtree-feature-tour-git")
+# if (dir.exists(repo)) unlink(repo, recursive = TRUE, force = TRUE)
+# dir.create(repo, recursive = TRUE)
 # 
-# # Hide the legend when you already know the markers:
-# print_rtree(".", git = TRUE, git_legend = FALSE)
+# system2("git", c("-C", repo, "init"), stdout = FALSE, stderr = FALSE)
+# system2("git", c("-C", repo, "config", "user.email", "test@example.com"))
+# system2("git", c("-C", repo, "config", "user.name", "Test User"))
+# 
+# file.create(file.path(repo, "tracked.txt"))
+# system2("git", c("-C", repo, "add", "tracked.txt"), stdout = FALSE, stderr = FALSE)
+# system2("git", c("-C", repo, "commit", "-m", "initial"), stdout = FALSE, stderr = FALSE)
+# 
+# writeLines("changed", file.path(repo, "tracked.txt"))
+# file.create(file.path(repo, "new.txt"))
+# 
+# print_rtree(repo, git = TRUE)
+
+## ----git-status-fallback, eval = FALSE----------------------------------------
+# print_rtree("path/to/repo", git = TRUE)
 
